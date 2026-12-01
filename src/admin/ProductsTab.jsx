@@ -77,11 +77,11 @@ function Form({ init, categories, onSave, onCancel, notify }) {
             <label>Etiqueta (insignia)<input value={f.badge ?? ''} onChange={set('badge')} placeholder="Más vendido, Nuevo…" /></label>
           </div>
           <div className="lfa-colors">
-            <b>Colores <small>(opcional: cada color con su propia foto)</small></b>
+            <b>Sabores <small>(opcional: cada sabor con su propia foto)</small></b>
             {colors.map((c, i) => (
               <div className="lfa-colorrow" key={i}>
                 {c.image ? <img src={c.image} alt="" /> : <span className="lfa-cover-empty">Sin foto</span>}
-                <input value={c.name} onChange={(e) => setColor(i, { name: e.target.value })} placeholder="Ej. Negro" />
+                <input value={c.name} onChange={(e) => setColor(i, { name: e.target.value })} placeholder="Ej. Chocolate" />
                 <label className="lfa-btn sm">
                   {upc === i ? 'Subiendo…' : c.image ? 'Cambiar foto' : 'Subir foto'}
                   <input type="file" accept="image/*" hidden disabled={upc === i} onChange={(e) => pickColor(i, e)} />
@@ -89,8 +89,8 @@ function Form({ init, categories, onSave, onCancel, notify }) {
                 <button type="button" className="lfa-btn sm danger" onClick={() => setF((x) => ({ ...x, colors: colors.filter((_, j) => j !== i) }))}>Quitar</button>
               </div>
             ))}
-            <button type="button" className="lfa-btn sm" onClick={() => setF((x) => ({ ...x, colors: [...colors, { name: '', image: '' }] }))}>+ Agregar color</button>
-            {colors.length > 0 && <p className="lfa-hint">En la tienda, al elegir un color cambia la foto del producto. Si un color no tiene foto, se muestra la foto principal.</p>}
+            <button type="button" className="lfa-btn sm" onClick={() => setF((x) => ({ ...x, colors: [...colors, { name: '', image: '' }] }))}>+ Agregar sabor</button>
+            {colors.length > 0 && <p className="lfa-hint">En la tienda, al elegir un sabor cambia la foto del producto. Si un sabor no tiene foto, se muestra la foto principal.</p>}
           </div>
           <label>Descripción corta<textarea rows="3" value={f.desc} onChange={set('desc')} placeholder="Qué es y para qué sirve" /></label>
         </div>

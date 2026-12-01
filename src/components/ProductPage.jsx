@@ -20,7 +20,7 @@ export default function ProductPage({ p, onAdd, onBack, onOpen, onCategory }) {
   }, [p.id])
 
   const buyNow = () => {
-    const msg = `Hola LeonFit 🦁, quiero comprar:\n\n• ${qty}x ${p.name} (${[p.flavor, cur?.name].filter(Boolean).join(' · ')}) — ${money(p.price * qty)}\n\n¿Está disponible?`
+    const msg = `Hola LeonFit 🦁, quiero comprar:\n\n• ${qty}x ${p.name} (${cur?.name || p.flavor}) — ${money(p.price * qty)}\n\n¿Está disponible?`
     window.open(`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank')
   }
 
@@ -47,7 +47,7 @@ export default function ProductPage({ p, onAdd, onBack, onOpen, onCategory }) {
           <p className="pp-short">{p.desc}</p>
 
           <ul className="specs">
-            <li><b>Sabor</b>{p.flavor}</li>
+            <li><b>Sabor</b>{cur?.name || p.flavor}</li>
             <li><b>Presentación</b>{p.size}</li>
             {p.servings ? <li><b>Servicios</b>{p.servings}</li> : null}
             <li><b>Disponibilidad</b>{p.soldOut ? <span className="no">● Agotado</span> : <span className="ok">● En stock</span>}</li>
@@ -55,7 +55,7 @@ export default function ProductPage({ p, onAdd, onBack, onOpen, onCategory }) {
 
           {colors.length > 0 && (
             <div className="pp-colors">
-              <b>Color: <span>{cur?.name}</span></b>
+              <b>Sabor: <span>{cur?.name}</span></b>
               <div>
                 {colors.map((c, i) => (
                   <button key={i} className={i === ci ? 'on' : ''} onClick={() => setCi(i)} aria-label={c.name} title={c.name}>
