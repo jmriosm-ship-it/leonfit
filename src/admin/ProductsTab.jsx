@@ -3,13 +3,14 @@ import ProductArt from '../components/ProductArt.jsx'
 import { money, pct } from '../data.js'
 import { uploadImage } from '../store.js'
 
-const EMPTY = { name: '', brand: 'LeonFit Lab', cat: '', price: '', old: '', flavor: '', size: '', servings: '', color: '#c9a15a', label: '', badge: '', desc: '', image: '', hidden: false, soldOut: false, flash: false, hero: false, rating: 5, reviews: 0 }
+const EMPTY = { name: '', brand: 'LeonFit Lab', cat: '', price: '', old: '', flavor: '', size: '', servings: '', color: '#c9a15a', label: '', badge: '', desc: '', image: '', hidden: false, soldOut: false, flash: false, hero: false, colors: [], rating: 5, reviews: 0 }
 
 function Form({ init, categories, onSave, onCancel, notify }) {
   const [f, setF] = useState(init)
   const [up, setUp] = useState(false)
   const [cut, setCut] = useState(true)
   const [err, setErr] = useState('')
+  const [upc, setUpc] = useState(null)
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
 
   const pick = async (e) => {
@@ -18,6 +19,17 @@ function Form({ init, categories, onSave, onCancel, notify }) {
     setUp(true)
     try { const url = await uploadImage(file, { cutout: cut }); setF((x) => ({ ...x, image: url })) } catch (x) { notify(x.message, true) }
     setUp(false)
+    e.target.value = ''
+  }
+
+  const colors = f.colors || []
+  const setColor = (i, change) => setF((x) => ({ ...x, colors: (x.colors || []).map((c, j) => (j === i ? { ...c, ...change } : c)) }))
+  const pickColor = async (i, e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUpc(i)
+    try { const url = await uploadImage(file, { cutout: cut }); setColor(i, { image: url }) } catch (x) { notify(x.message, true) }
+    setUpc(null)
     e.target.value = ''
   }
 
@@ -30,7 +42,8 @@ function Form({ init, categories, onSave, onCancel, notify }) {
     if (!(price > 0)) return setErr('El precio debe ser mayor que 0.')
     if (old !== null && old <= price) return setErr('El precio anterior debe ser mayor que el precio actual (o déjalo vacío).')
     setErr('')
-    onSave({ ...f, name: f.name.trim(), price, old, servings: f.servings === '' || f.servings === null ? null : Number(f.servings), label: (f.label || f.name).slice(0, 8).toUpperCase(), badge: (f.badge || '').trim() || null })
+    const cleanColors = colors.map((c) => ({ name: String(c.name || '').trim(), image: c.image || '' })).filter((c) => c.name)
+    onSave({ ...f, colors: cleanColors, name: f.name.trim(), price, old, servings: f.servings === '' || f.servings === null ? null : Number(f.servings), label: (f.label || f.name).slice(0, 8).toUpperCase(), badge: (f.badge || '').trim() || null })
   }
 
   const off = f.old && Number(f.old) > Number(f.price) ? Math.round((1 - f.price / f.old) * 100) : 0
@@ -63,6 +76,22 @@ function Form({ init, categories, onSave, onCancel, notify }) {
             <label>Servicios<input type="number" min="0" value={f.servings ?? ''} onChange={set('servings')} /></label>
             <label>Etiqueta (insignia)<input value={f.badge ?? ''} onChange={set('badge')} placeholder="Más vendido, Nuevo…" /></label>
           </div>
+          <div className="lfa-colors">
+            <b>Colores <small>(opcional: cada color con su propia foto)</small></b>
+            {colors.map((c, i) => (
+              <div className="lfa-colorrow" key={i}>
+                {c.image ? <img src={c.image} alt="" /> : <span className="lfa-cover-empty">Sin foto</span>}
+                <input value={c.name} onChange={(e) => setColor(i, { name: e.target.value })} placeholder="Ej. Negro" />
+                <label className="lfa-btn sm">
+                  {upc === i ? 'Subiendo…' : c.image ? 'Cambiar foto' : 'Subir foto'}
+                  <input type="file" accept="image/*" hidden disabled={upc === i} onChange={(e) => pickColor(i, e)} />
+                </label>
+                <button type="button" className="lfa-btn sm danger" onClick={() => setF((x) => ({ ...x, colors: colors.filter((_, j) => j !== i) }))}>Quitar</button>
+              </div>
+            ))}
+            <button type="button" className="lfa-btn sm" onClick={() => setF((x) => ({ ...x, colors: [...colors, { name: '', image: '' }] }))}>+ Agregar color</button>
+            {colors.length > 0 && <p className="lfa-hint">En la tienda, al elegir un color cambia la foto del producto. Si un color no tiene foto, se muestra la foto principal.</p>}
+          </div>
           <label>Descripción corta<textarea rows="3" value={f.desc} onChange={set('desc')} placeholder="Qué es y para qué sirve" /></label>
         </div>
 
@@ -94,7 +123,7 @@ function Form({ init, categories, onSave, onCancel, notify }) {
       {err && <p className="lfa-err">{err}</p>}
       <div className="lfa-actions">
         <button type="button" className="lfa-btn" onClick={onCancel}>Cancelar</button>
-        <button className="lfa-btn gold" disabled={up}>Guardar producto</button>
+        <button className="lfa-btn gold" disabled={up || upc !== null}>Guardar producto</button>
       </div>
     </form>
   )

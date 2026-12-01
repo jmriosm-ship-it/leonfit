@@ -6,17 +6,21 @@ import { useData } from '../DataContext.jsx'
 export default function ProductPage({ p, onAdd, onBack, onOpen, onCategory }) {
   const { categories: CATEGORIES, products: PRODUCTS, settings } = useData()
   const [qty, setQty] = useState(1)
+  const colors = p.colors || []
+  const [ci, setCi] = useState(0)
+  const cur = colors[ci] || null
   const cat = CATEGORIES.find((c) => c.id === p.cat)
   const off = pct(p)
   const related = PRODUCTS.filter((x) => x.cat === p.cat && x.id !== p.id).concat(PRODUCTS.filter((x) => x.cat !== p.cat && x.id !== p.id)).slice(0, 4)
 
   useEffect(() => {
     setQty(1)
+    setCi(0)
     window.scrollTo({ top: 0 })
   }, [p.id])
 
   const buyNow = () => {
-    const msg = `Hola LeonFit 🦁, quiero comprar:\n\n• ${qty}x ${p.name} (${p.flavor}) — ${money(p.price * qty)}\n\n¿Está disponible?`
+    const msg = `Hola LeonFit 🦁, quiero comprar:\n\n• ${qty}x ${p.name} (${[p.flavor, cur?.name].filter(Boolean).join(' · ')}) — ${money(p.price * qty)}\n\n¿Está disponible?`
     window.open(`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank')
   }
 
@@ -29,7 +33,7 @@ export default function ProductPage({ p, onAdd, onBack, onOpen, onCategory }) {
       <section className="pp-main">
         <div className="pp-gallery">
           {off > 0 && <span className="off">-{off}%</span>}
-          <ProductArt color={p.color} label={p.label} size={p.size} name={p.name} image={p.image} />
+          <ProductArt color={p.color} label={p.label} size={p.size} name={p.name} image={cur?.image || p.image} />
         </div>
 
         <div className="pp-info">
@@ -49,13 +53,26 @@ export default function ProductPage({ p, onAdd, onBack, onOpen, onCategory }) {
             <li><b>Disponibilidad</b>{p.soldOut ? <span className="no">● Agotado</span> : <span className="ok">● En stock</span>}</li>
           </ul>
 
+          {colors.length > 0 && (
+            <div className="pp-colors">
+              <b>Color: <span>{cur?.name}</span></b>
+              <div>
+                {colors.map((c, i) => (
+                  <button key={i} className={i === ci ? 'on' : ''} onClick={() => setCi(i)} aria-label={c.name} title={c.name}>
+                    {c.image ? <img src={c.image} alt="" /> : <i>{c.name.slice(0, 2)}</i>}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="pp-buy">
             <div className="qty big">
               <button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Menos">−</button>
               <span>{qty}</span>
               <button onClick={() => setQty(qty + 1)} aria-label="Más">+</button>
             </div>
-            <button className="btn-gold" onClick={() => onAdd(p, qty)}>Agregar al carrito · {money(p.price * qty)}</button>
+            <button className="btn-gold" onClick={() => onAdd(p, qty, cur)}>Agregar al carrito · {money(p.price * qty)}</button>
           </div>
           <button className="btn-line wide" onClick={buyNow}>Comprar por WhatsApp</button>
 
@@ -99,7 +116,7 @@ export default function ProductPage({ p, onAdd, onBack, onOpen, onCategory }) {
 
       <div className="pp-sticky">
         <div><b>{p.name}</b><span>{money(p.price * qty)}</span></div>
-        <button className="btn-gold" onClick={() => onAdd(p, qty)}>Agregar</button>
+        <button className="btn-gold" onClick={() => onAdd(p, qty, cur)}>Agregar</button>
       </div>
     </div>
   )

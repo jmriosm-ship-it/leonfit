@@ -123,11 +123,13 @@ export default function App() {
     flash.t = setTimeout(() => setToast(''), 2200)
   }
 
-  const add = (p, n = 1) => {
+  const add = (p, n = 1, color = null) => {
+    if (p.colors?.length && !color) { setDetail(p); flash('Elige un color'); return }
+    const key = 'p' + p.id + (color ? '-' + color.name : '')
     setCart((c) => {
-      const i = c.findIndex((x) => x.key === 'p' + p.id)
+      const i = c.findIndex((x) => x.key === key)
       if (i >= 0) return c.map((x, j) => (j === i ? { ...x, qty: x.qty + n } : x))
-      return [...c, { key: 'p' + p.id, name: p.name, sub: p.flavor, price: p.price, color: p.color, label: p.label, size: p.size, image: p.image, qty: n }]
+      return [...c, { key, name: p.name, sub: [p.flavor, color?.name].filter(Boolean).join(' · '), price: p.price, color: p.color, label: p.label, size: p.size, image: color?.image || p.image, qty: n }]
     })
     flash(`${p.name} agregado al carrito`)
   }
@@ -247,7 +249,7 @@ export default function App() {
         <main id="top"><LegalPage kind={route.kind} onBack={() => go('top')} /></main>
       ) : route.page === 'prod' ? (
         <main id="top">
-          <ProductPage p={route.p} onAdd={(p, n) => { add(p, n); goCart() }} onBack={() => go('top')} onOpen={setDetail} onCategory={filterTo} />
+          <ProductPage p={route.p} onAdd={(p, n, c) => { add(p, n, c); goCart() }} onBack={() => go('top')} onOpen={setDetail} onCategory={filterTo} />
         </main>
       ) : route.page === 'cat' ? (
         <main id="top" className="catpage">
